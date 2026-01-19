@@ -1,4 +1,4 @@
-import React from "react";
+import img from "/image.png"
 import { Link } from "react-router-dom";
 
 export default function Navbar() {
@@ -6,7 +6,7 @@ export default function Navbar() {
     <div className="navi">
       <div className="heading-component">
         <div className="image">
-          <img src="image.png" alt="" />
+          <img src={img} alt="" />
         </div>
 
         <span className="heading">
