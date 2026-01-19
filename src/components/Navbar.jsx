@@ -6,7 +6,7 @@ export default function Navbar() {
     <div className="navi">
       <div className="heading-component">
         <div className="image">
-          <img src="./src/assets/image.png" alt="" />
+          <img src="image.png" alt="" />
         </div>
 
         <span className="heading">
