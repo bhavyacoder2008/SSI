@@ -1,49 +1,70 @@
-import React from 'react'
-import { useForm  } from 'react-hook-form'
-import { useNavigate } from 'react-router-dom';
-import emailjs from "@emailjs/browser"
+import { useState } from "react";
+import { useForm } from "react-hook-form";
+import emailjs from "@emailjs/browser";
+import Icon from "../components/Icon";
 
 export default function Contact() {
-  const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
+  const [status, setStatus] = useState("idle");
 
-
-  const SubmittedForm = async(data) => {
-    try{
+  async function sendInquiry({ name, email, message }) {
+    setStatus("idle");
+    try {
       await emailjs.send(
         import.meta.env.VITE_EMAIL_SERVICE_ID,
         import.meta.env.VITE_EMAIL_TEMPLATE_ID,
-        {
-          name : data.name,
-          email : data.email,
-          message : data.message
-        },
-        import.meta.env.VITE_EMAIL_PUBLIC_KEY
+        { name, email, message },
+        import.meta.env.VITE_EMAIL_PUBLIC_KEY,
       );
-      console.log("message sent successfully")
-    }catch(error){
-      console.log(error)
+      reset();
+      setStatus("sent");
+    } catch {
+      setStatus("failed");
     }
   }
-  const {register , handleSubmit, watch , formState : {errors,isSubmitting}} = useForm()
-  return (
-    <div className='form'>
-      <h1>Inquiry</h1>      
-      <form onSubmit={handleSubmit(SubmittedForm)}>
-        <label>Name : </label>
-        <input type="text" className = "name" placeholder='Enter your name' {...register("name" , {required : "Name is required}"})}/>
-        {errors.name && <p className='error-messages'>*{errors.name.message}</p>}
-        <br />
-        <label htmlFor="">E-mail : </label>
-        <input type="text" className='email' placeholder='Enter your E-mail' {...register("email" , {required : "E-mail is required",pattern : {value : emailRegex , message:"Invalid e-mail"}})}/>
-        <br />
-        {errors.email && <> <p className='error-messages'>*{errors.email.message}</p></>}
-        Message <br />
-        <textarea type="text" id="msg" placeholder='Type your message' {...register("message" , {required:"Please write a message"})}/>
-        {errors.message && <p className='error-messages'>*{errors.message.message}</p>}
-        <br />
-        <button className='send' type='submit' disabled = {isSubmitting}>{isSubmitting ? <>Sending</>:<>Send →</>}</button>
 
-      </form>
+  return (
+    <div className="bg-mist">
+      <div className="frame py-10 lg:py-16">
+        <form onSubmit={handleSubmit(sendInquiry)} noValidate onChange={() => setStatus("idle")}
+          className="mx-auto max-w-[560px] space-y-5 rounded-xl border border-line bg-white p-5 sm:p-9">
+          <div>
+            <h1 className="page-title">Inquiry</h1>
+            <p className="mt-2 text-muted">Tell us which equipment you need and how we can help.</p>
+          </div>
+          <div>
+            <label className="font-medium" htmlFor="name">Name</label>
+            <input id="name" autoComplete="name" className="field" placeholder="Your name"
+              aria-invalid={!!errors.name} aria-describedby={errors.name && "name-error"}
+              {...register("name", { required: "Enter your name." })} />
+            {errors.name && <p id="name-error" className="mt-1 text-sm text-red-800">{errors.name.message}</p>}
+          </div>
+          <div>
+            <label className="font-medium" htmlFor="email">Email</label>
+            <input id="email" type="email" autoComplete="email" className="field" placeholder="you@example.com"
+              aria-invalid={!!errors.email} aria-describedby={errors.email && "email-error"}
+              {...register("email", {
+                required: "Enter your email address.",
+                pattern: { value: /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/, message: "Enter a valid email address." },
+              })} />
+            {errors.email && <p id="email-error" className="mt-1 text-sm text-red-800">{errors.email.message}</p>}
+          </div>
+          <div>
+            <label className="font-medium" htmlFor="message">Message</label>
+            <textarea id="message" className="field min-h-36 resize-y" placeholder="Your message"
+              aria-invalid={!!errors.message} aria-describedby={errors.message && "message-error"}
+              {...register("message", { required: "Enter your message." })} />
+            {errors.message && <p id="message-error" className="mt-1 text-sm text-red-800">{errors.message.message}</p>}
+          </div>
+          <button className="button w-full sm:w-40" type="submit" disabled={isSubmitting}>
+            {isSubmitting ? "Sending…" : "Send"} <Icon name="arrow" />
+          </button>
+          <div role="status" className="empty:hidden">
+            {status === "sent" && <p>Your inquiry has been sent.</p>}
+            {status === "failed" && <p className="text-red-800">We couldn’t send your inquiry. Please try again or use the contact details below.</p>}
+          </div>
+        </form>
+      </div>
     </div>
-  )
+  );
 }
